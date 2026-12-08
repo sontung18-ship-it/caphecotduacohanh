@@ -71,6 +71,23 @@
     return `<span>${(item.visual && item.visual.emoji) || "☕"}</span>`;
   }
 
+  function renderCardButtons(item) {
+    const canCustomize =
+      item.sizes.length > 1 ||
+      Boolean(item.tempOptions) ||
+      Boolean(item.extraOptions) ||
+      Boolean(item.allowToppings);
+    if (!canCustomize) {
+      return `<button class="btn-mini" data-quick-add="${item.id}">+ Đặt</button>`;
+    }
+    return `
+      <div class="card-btn-group">
+        <button class="btn-tune" data-open-item="${item.id}" title="Chọn Size / Topping">Size</button>
+        <button class="btn-mini" data-quick-add="${item.id}">+ Đặt</button>
+      </div>
+    `;
+  }
+
   function renderBestSellers() {
     const container = document.getElementById("bestSellerGrid");
     if (!container) return;
@@ -81,7 +98,7 @@
         return `
           <article class="best-card">
             <div>
-              <div class="best-visual" style="background: ${item.visual.bg}">
+              <div class="best-visual" style="background: ${item.visual.bg}; cursor: pointer;" data-open-item="${item.id}">
                 <span class="best-tag">Best Seller</span>
                 ${renderItemVisualMedia(item)}
               </div>
@@ -90,7 +107,7 @@
             </div>
             <div class="best-price-row">
               <span class="price-text">${formatVnd(minPrice)}</span>
-              <button class="btn-mini" data-open-item="${item.id}">+ Chọn</button>
+              ${renderCardButtons(item)}
             </div>
           </article>
         `;
@@ -146,7 +163,7 @@
           : "";
         return `
           <article class="menu-card">
-            <div class="menu-thumb" style="background: ${item.visual.bg}">
+            <div class="menu-thumb" style="background: ${item.visual.bg}; cursor: pointer;" data-open-item="${item.id}">
               ${renderItemVisualMedia(item)}
               <span class="menu-thumb-tag">${item.visual.tag}</span>
             </div>
@@ -160,7 +177,7 @@
               </div>
               <div class="menu-bottom">
                 <span class="menu-sizes">${sizeLabel}</span>
-                <button class="btn-mini" data-open-item="${item.id}">+ Thêm</button>
+                ${renderCardButtons(item)}
               </div>
             </div>
           </article>
@@ -748,8 +765,46 @@
     }
   }
 
+  function quickAddItemToCart(itemId) {
+    const item = window.MENU_ITEMS.find((x) => x.id === itemId);
+    if (!item) return;
+
+    const chosenSize = item.sizes[0];
+    const temp = item.tempOptions ? item.tempOptions[0] : null;
+    const extra = item.extraOptions ? item.extraOptions.choices[0] : null;
+    const key = [item.id, chosenSize.label, temp || "", extra || "", "", ""].join("|");
+
+    const existing = state.cart.find((c) => c.key === key);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      state.cart.push({
+        key,
+        itemId: item.id,
+        name: item.name,
+        sizeLabel: chosenSize.label,
+        temp,
+        extra,
+        toppings: [],
+        note: "",
+        unitPrice: chosenSize.price,
+        qty: 1
+      });
+    }
+
+    saveCart();
+    updateCartUI();
+    showToast(`Đã thêm ${item.name} (${chosenSize.label}) vào giỏ!`);
+  }
+
   function bindEvents() {
     document.addEventListener("click", (e) => {
+      const quickBtn = e.target.closest("[data-quick-add]");
+      if (quickBtn) {
+        quickAddItemToCart(quickBtn.dataset.quickAdd);
+        return;
+      }
+
       const openItemBtn = e.target.closest("[data-open-item]");
       if (openItemBtn) {
         openItemModal(openItemBtn.dataset.openItem);
