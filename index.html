@@ -63,7 +63,7 @@
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261208b" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261208c" />
 </head>
 <body>
   <!-- Main Header -->
@@ -87,7 +87,7 @@
       </nav>
 
       <div class="header-actions">
-        <a class="btn btn-zalo header-zalo-btn" href="https://zalo.me/0931212282" target="_blank" rel="noopener">
+        <a class="btn btn-zalo header-zalo-btn" data-zalo-chat-link href="https://zalo.me/0931212282" target="_blank" rel="noopener">
           Zalo 0931.212.282
         </a>
         <button id="openCartBtn" type="button" class="btn cart-btn">
@@ -115,7 +115,7 @@
             📍 Số 59 đường Tương Mai, phường Tương Mai, Thành phố Hà Nội
           </p>
           <div class="hero-quick-links">
-            <a class="quick-link-pill zalo" href="https://zalo.me/0931212282" target="_blank" rel="noopener">💬 Đặt hàng: 0931.212.282</a>
+            <a class="quick-link-pill zalo" data-zalo-chat-link href="https://zalo.me/0931212282" target="_blank" rel="noopener">💬 Đặt hàng: 0931.212.282</a>
             <a class="quick-link-pill" href="https://zalo.me/0916590389" target="_blank" rel="noopener">🤝 CSKH &amp; Mua sỉ: 0916.590.389</a>
             <a class="quick-link-pill" href="https://www.facebook.com/cafecotduacohanh.com.vn" target="_blank" rel="noopener">📘 Fanpage</a>
             <a
@@ -236,7 +236,7 @@
         <div>
           <h4 class="footer-title">Liên hệ &amp; Đặt hàng</h4>
           <ul class="footer-links">
-            <li><a href="https://zalo.me/0931212282" target="_blank" rel="noopener">💬 Zalo đặt hàng: 0931.212.282</a></li>
+            <li><a data-zalo-chat-link href="https://zalo.me/0931212282" target="_blank" rel="noopener">💬 Zalo đặt hàng: 0931.212.282</a></li>
             <li><a href="https://zalo.me/0916590389" target="_blank" rel="noopener">🤝 Zalo / ĐT CSKH &amp; Mua sỉ: 0916.590.389</a></li>
             <li><a href="https://www.facebook.com/cafecotduacohanh.com.vn" target="_blank" rel="noopener">📘 Fanpage Facebook Cô Hạnh</a></li>
             <li><a href="tel:0931212282">📞 Hotline đặt món: 0931.212.282</a></li>
@@ -283,7 +283,7 @@
 
   <!-- Floating Contact Buttons -->
   <div class="floating-contact">
-    <a class="float-btn float-zalo" href="https://zalo.me/0931212282" target="_blank" rel="noopener">
+    <a class="float-btn float-zalo" data-zalo-chat-link href="https://zalo.me/0931212282" target="_blank" rel="noopener">
       💬 Chat Zalo
     </a>
     <a class="float-btn float-call" href="tel:0931212282">
@@ -395,8 +395,8 @@
           <span>Tổng cộng dự kiến</span>
           <span id="summaryTotal">0đ</span>
         </div>
-        <button type="submit" form="checkoutForm" class="btn btn-zalo" style="width: 100%; padding: 13px;">
-          💬 Tạo phiếu đơn &amp; Mở Zalo (0931.212.282)
+        <button id="checkoutSubmitBtn" type="submit" form="checkoutForm" class="btn btn-zalo" style="width: 100%; padding: 13px;">
+          💬 Đặt hàng &amp; Gửi tới Zalo quán
         </button>
       </div>
     </aside>
@@ -407,9 +407,9 @@
     <div class="modal-box">
       <div class="modal-header">
         <div>
-          <h3 style="color: var(--brand-green);">✅ Đã tạo &amp; sao chép sẵn phiếu đơn!</h3>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
-            Khi bấm mở Zalo bên dưới, bạn chỉ cần bấm <strong>Dán (Ctrl+V hoặc chạm giữ → Dán)</strong> vào ô chat <strong>0931.212.282</strong> rồi bấm <strong>Gửi</strong>.
+          <h3 id="orderSuccessTitle" style="color: var(--brand-green);">✅ Đã tạo &amp; sao chép sẵn phiếu đơn!</h3>
+          <p id="orderSuccessSubtitle" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+            Khi bấm mở Zalo bên dưới, bạn chỉ cần bấm <strong>Dán (Ctrl+V hoặc chạm giữ → Dán)</strong> vào ô chat rồi bấm <strong>Gửi</strong>.
           </p>
         </div>
         <button id="closeOrderSuccessBtn" type="button" class="close-btn" aria-label="Đóng">✕</button>
@@ -417,24 +417,25 @@
 
       <div id="orderTicketPreview" class="order-ticket"></div>
 
-      <div style="background: #eef6ff; border: 1px solid #b6d4fe; padding: 10px 12px; border-radius: 10px; font-size: 0.82rem; color: #084298; margin-bottom: 10px;">
-        💡 <strong>Mẹo nhỏ:</strong> Do bảo mật của Zalo không cho website tự gửi tin nhắn thay người dùng, phiếu đơn đã được chép sẵn vào bộ nhớ tạm để bạn <strong>Dán &amp; Gửi</strong> trong 1 giây.
+      <div id="orderCopyTipBox" style="background: #eef6ff; border: 1px solid #b6d4fe; padding: 10px 12px; border-radius: 10px; font-size: 0.82rem; color: #084298; margin-bottom: 10px;">
+        💡 <strong>Mẹo nhỏ:</strong> Do bảo mật của Zalo không cho trình duyệt gửi thay thao tác chat cá nhân, phiếu đơn đã được chép sẵn vào bộ nhớ tạm để bạn <strong>Dán &amp; Gửi</strong> trong 1 giây.
       </div>
 
       <div id="orderAhamoveHint" style="background: #fff4ec; border: 1px solid #ffd4b8; padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 14px;">
-        🛵 <strong>Giao hàng tận nơi:</strong> Sau khi nhận được tin nhắn đơn qua Zalo, quán sẽ xác nhận ngay và điều tài xế giao từ <strong>59 Tương Mai</strong> tới địa chỉ của bạn.
+        🛵 <strong>Giao hàng tận nơi:</strong> Sau khi nhận được đơn qua Zalo, quán sẽ xác nhận ngay và điều tài xế giao từ <strong>59 Tương Mai</strong> tới địa chỉ của bạn.
       </div>
 
       <div style="display: grid; gap: 10px;">
         <a
           id="openZaloOrderBtn"
+          data-zalo-chat-link
           class="btn btn-zalo"
           href="https://zalo.me/0931212282"
           target="_blank"
           rel="noopener"
           style="width: 100%; padding: 12px;"
         >
-          💬 Mở Zalo &amp; Dán gửi quán (0931.212.282)
+          💬 Mở Zalo quán (0931.212.282)
         </a>
         <div style="display: flex; gap: 10px;">
           <button id="copyTicketBtn" type="button" class="btn btn-outline" style="flex: 1;">
@@ -461,7 +462,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/menu-data.js?v=20261208b"></script>
-  <script src="assets/js/app.js?v=20261208b"></script>
+  <script src="assets/js/menu-data.js?v=20261208c"></script>
+  <script src="assets/js/app.js?v=20261208c"></script>
 </body>
 </html>
