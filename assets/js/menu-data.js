@@ -13,7 +13,8 @@ window.SHOP_CONFIG = {
   "checkinDiscountRate": 0.1,
   "googleMapsQuery": "59 Tương Mai, Hoàng Mai, Hà Nội",
   "domain": "https://caphecotduacohanh.vn",
-  "facebookUrl": "https://www.facebook.com/cafecotduacohanh.com.vn"
+  "facebookUrl": "https://www.facebook.com/cafecotduacohanh.com.vn",
+  "ahamoveProxyUrl": "https://ahamove-cohanh.sontung18.workers.dev"
 };
 
 window.MENU_CATEGORIES = [
