@@ -1091,12 +1091,53 @@ button, input, select, textarea {
   margin: 12px 0;
 }
 
+/* Sticky Bottom Cart Bar */
+.sticky-cart-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%) translateY(120px);
+  width: min(560px, calc(100% - 32px));
+  background: var(--brand-brown);
+  color: #fff;
+  border-radius: var(--radius-full);
+  padding: 10px 12px 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: var(--shadow-lg);
+  border: 1.5px solid rgba(255, 209, 102, 0.45);
+  z-index: 48;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.sticky-cart-bar.visible {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sticky-cart-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.94rem;
+}
+
+.sticky-cart-info span {
+  color: #ffd166;
+  font-weight: 800;
+}
+
 /* Floating Action Buttons */
 .floating-contact {
   position: fixed;
   right: 18px;
-  bottom: 20px;
-  z-index: 50;
+  bottom: 84px;
+  z-index: 47;
   display: flex;
   flex-direction: column;
   gap: 10px;
