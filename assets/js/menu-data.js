@@ -16,7 +16,8 @@ window.SHOP_CONFIG = {
   "facebookUrl": "https://www.facebook.com/cafecotduacohanh.com.vn",
   "ahamoveProxyUrl": "https://ahamove-cohanh.sontung18.workers.dev",
   "orderWebhookUrl": "https://ahamove-cohanh.sontung18.workers.dev/api/order/zalo",
-  "zaloOaUrl": "",
+  "zaloOaId": "112143012289330050",
+  "zaloOaUrl": "https://zalo.me/112143012289330050",
   "cskhPhoneRaw": "0916590389",
   "cskhPhoneDisplay": "0916.590.389",
   "cskhZaloUrl": "https://zalo.me/0916590389"

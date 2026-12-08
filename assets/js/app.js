@@ -780,9 +780,13 @@
     const openZaloBtn = document.getElementById("openZaloOrderBtn");
     const zaloTargetUrl = getPrimaryZaloUrl();
     const isOaConfigured = Boolean((window.SHOP_CONFIG?.zaloOaUrl || "").trim());
+    const zaloOrderLink =
+      isOaConfigured && ticketText.length <= 1400
+        ? `${zaloTargetUrl}${zaloTargetUrl.includes("?") ? "&" : "?"}text=${encodeURIComponent(ticketText)}`
+        : zaloTargetUrl;
 
     if (openZaloBtn) {
-      openZaloBtn.href = zaloTargetUrl;
+      openZaloBtn.href = zaloOrderLink;
     }
 
     if (sentToZalo) {
