@@ -703,6 +703,19 @@
     }
   }
 
+  function getPrimaryZaloUrl() {
+    const oaUrl = (window.SHOP_CONFIG?.zaloOaUrl || "").trim();
+    if (oaUrl) return oaUrl;
+    return window.SHOP_CONFIG?.zaloUrl || "https://zalo.me/0931212282";
+  }
+
+  function applyDynamicZaloLinks() {
+    const primaryUrl = getPrimaryZaloUrl();
+    document.querySelectorAll("[data-zalo-chat-link]").forEach((el) => {
+      el.setAttribute("href", primaryUrl);
+    });
+  }
+
   async function handleSubmitOrder(event) {
     event.preventDefault();
     if (state.cart.length === 0) {
@@ -724,20 +737,82 @@
       return;
     }
 
-    const orderCode = "CH29-" + String(Date.now()).slice(-5);
-    const ticketText = buildOrderTicketText(orderCode, name, phone, address, note);
-
-    const copied = await copyTextReliable(ticketText);
-    if (copied) {
-      showToast("Đã tự động sao chép phiếu đơn! Hãy mở Zalo và bấm Dán.");
+    const submitBtn = document.getElementById("checkoutSubmitBtn");
+    const origBtnHtml = submitBtn ? submitBtn.innerHTML : "";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = "⏳ Đang gửi đơn tới Zalo quán...";
     }
 
-    if (window.SHOP_CONFIG.orderWebhookUrl) {
-      fetch(window.SHOP_CONFIG.orderWebhookUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderCode, name, phone, address, note, ticketText })
-      }).catch(() => {});
+    const orderCode = "CH29-" + String(Date.now()).slice(-5);
+    const ticketText = buildOrderTicketText(orderCode, name, phone, address, note);
+    const copied = await copyTextReliable(ticketText);
+
+    let sentToZalo = false;
+    try {
+      if (window.SHOP_CONFIG.orderWebhookUrl) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 7000);
+        const resp = await fetch(window.SHOP_CONFIG.orderWebhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderCode, name, phone, address, note, ticketText }),
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        if (resp.ok) {
+          const resData = await resp.json();
+          sentToZalo = Boolean(resData?.sentToZalo);
+        }
+      }
+    } catch {
+      sentToZalo = false;
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origBtnHtml;
+      }
+    }
+
+    const titleEl = document.getElementById("orderSuccessTitle");
+    const subtitleEl = document.getElementById("orderSuccessSubtitle");
+    const tipBoxEl = document.getElementById("orderCopyTipBox");
+    const openZaloBtn = document.getElementById("openZaloOrderBtn");
+    const zaloTargetUrl = getPrimaryZaloUrl();
+    const isOaConfigured = Boolean((window.SHOP_CONFIG?.zaloOaUrl || "").trim());
+
+    if (openZaloBtn) {
+      openZaloBtn.href = zaloTargetUrl;
+    }
+
+    if (sentToZalo) {
+      if (titleEl) titleEl.textContent = "✅ Đã gửi đơn trực tiếp tới Zalo quán!";
+      if (subtitleEl) {
+        subtitleEl.innerHTML = `Phiếu đơn <strong>${orderCode}</strong> đã được chuyển tự động tới Zalo của quán. Quán sẽ liên hệ xác nhận ngay qua SĐT <strong>${phone}</strong>.`;
+      }
+      if (tipBoxEl) tipBoxEl.style.display = "none";
+      if (openZaloBtn) {
+        openZaloBtn.textContent = isOaConfigured
+          ? "💬 Nhắn thêm với Zalo OA Cô Hạnh"
+          : "💬 Mở Zalo nếu cần nhắn thêm cho quán (0931.212.282)";
+      }
+      showToast("🎉 Đã gửi thẳng đơn hàng tới Zalo quán!");
+    } else {
+      if (titleEl) titleEl.textContent = "✅ Đã tạo & sao chép sẵn phiếu đơn!";
+      if (subtitleEl) {
+        subtitleEl.innerHTML = isOaConfigured
+          ? `Khi bấm mở Zalo OA bên dưới, bạn chỉ cần bấm <strong>Dán (Ctrl+V hoặc chạm giữ → Dán)</strong> vào khung chat OA rồi bấm <strong>Gửi</strong>.`
+          : `Khi bấm mở Zalo bên dưới, bạn chỉ cần bấm <strong>Dán (Ctrl+V hoặc chạm giữ → Dán)</strong> vào ô chat <strong>0931.212.282</strong> rồi bấm <strong>Gửi</strong>.`;
+      }
+      if (tipBoxEl) tipBoxEl.style.display = "block";
+      if (openZaloBtn) {
+        openZaloBtn.textContent = isOaConfigured
+          ? "💬 Mở Zalo OA & Dán gửi đơn ngay"
+          : "💬 Mở Zalo & Dán gửi quán (0931.212.282)";
+      }
+      if (copied) {
+        showToast("Đã tự động sao chép phiếu đơn! Hãy mở Zalo và bấm Dán.");
+      }
     }
 
     document.getElementById("orderTicketPreview").textContent = ticketText;
@@ -1021,6 +1096,7 @@
   }
 
   // Init
+  applyDynamicZaloLinks();
   populateDeliveryControls();
   renderBestSellers();
   renderCategoryTabs();
