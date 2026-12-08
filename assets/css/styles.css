@@ -1443,13 +1443,13 @@ button, input, select, textarea {
     gap: 8px;
   }
   .toast {
-    bottom: 82px;
+    bottom: 96px;
     max-width: calc(100vw - 24px);
     text-align: center;
   }
   .floating-contact {
     right: 10px;
-    bottom: 84px;
+    bottom: 92px;
     gap: 6px;
   }
   .float-btn {
