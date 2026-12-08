@@ -107,6 +107,7 @@ button, input, select, textarea {
   gap: 12px;
   text-decoration: none;
   color: inherit;
+  min-width: 0;
 }
 
 .brand-seal {
@@ -256,35 +257,112 @@ button, input, select, textarea {
   padding: 0 6px;
 }
 
-/* Hero Section */
-.hero {
-  background: radial-gradient(circle at top right, #ffe6cf 0%, #fff9f2 58%),
+/* Compact Hero Section (vào trang là thấy món ngay) */
+.hero.hero-compact {
+  background: radial-gradient(circle at top right, #ffe6cf 0%, #fff9f2 62%),
               linear-gradient(180deg, #fff4e8 0%, #fff9f2 100%);
-  padding: 22px 0 38px;
+  padding: 16px 0 20px;
   border-bottom: 1px solid var(--border-color);
 }
 
+.hero-compact-grid {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 20px;
+  align-items: center;
+}
+
 .hero-top-banner {
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   overflow: hidden;
-  margin-bottom: 24px;
-  box-shadow: var(--shadow-lg);
-  border: 2px solid rgba(217, 155, 38, 0.35);
+  box-shadow: var(--shadow-md);
+  border: 1.5px solid rgba(217, 155, 38, 0.35);
   background: var(--brand-red);
 }
 
 .hero-top-banner img {
   width: 100%;
-  max-height: 360px;
+  max-height: 210px;
   object-fit: cover;
   display: block;
 }
 
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 24px;
+.hero-brand-summary h1 {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-size: clamp(1.38rem, 2.5vw, 2.05rem);
+  line-height: 1.2;
+  color: var(--brand-brown);
+  margin-bottom: 6px;
+}
+
+.hero-brand-summary h1 span {
+  color: var(--brand-red);
+}
+
+.hero-brand-summary .hero-pill {
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  padding: 4px 12px;
+}
+
+.hero-brand-summary .hero-desc {
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+
+.hero-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-link-pill {
+  display: inline-flex;
   align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  background: #fff;
+  border: 1px solid var(--border-color);
+  color: var(--brand-brown);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.quick-link-pill.zalo {
+  background: var(--brand-zalo);
+  border-color: var(--brand-zalo);
+  color: #fff;
+}
+
+.section.section-tight {
+  padding: 26px 0;
+}
+
+.card-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-tune {
+  padding: 6px 9px;
+  font-size: 0.76rem;
+  border-radius: var(--radius-full);
+  background: var(--brand-sand);
+  color: var(--brand-brown);
+  border: 1px solid var(--border-color);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-tune:hover {
+  border-color: var(--brand-red);
+  color: var(--brand-red);
 }
 
 .hero-pill {
@@ -1215,87 +1293,89 @@ button, input, select, textarea {
   body {
     padding-bottom: 78px;
   }
-  .top-bar {
-    font-size: 0.76rem;
-    padding: 6px 0;
-  }
-  .top-bar-inner {
-    justify-content: center;
-    text-align: center;
-  }
-  .top-bar-left span:nth-child(3) {
-    display: none;
+  .container {
+    width: calc(100% - 24px);
   }
   .header-inner {
-    padding: 9px 0;
+    padding: 8px 0;
     gap: 8px;
   }
+  .brand-lockup {
+    gap: 9px;
+  }
   .brand-seal {
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
   }
   .brand-title {
-    font-size: 0.94rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .brand-sub {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .header-zalo-btn {
-    display: none;
+    display: none !important;
   }
   .cart-btn {
-    padding: 8px 12px;
-    font-size: 0.84rem;
+    padding: 7px 11px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .nav-links {
     display: none;
   }
-  .hero {
-    padding: 14px 0 26px;
+  .hero.hero-compact {
+    padding: 12px 0 16px;
+  }
+  .hero-compact-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
   .hero-top-banner {
-    border-radius: 14px;
-    margin-bottom: 16px;
+    border-radius: 12px;
   }
   .hero-top-banner img {
-    max-height: 220px;
+    max-height: 145px;
   }
-  .hero h1 {
-    font-size: 1.65rem;
-    margin-bottom: 10px;
+  .hero-brand-summary h1 {
+    font-size: 1.32rem;
+    margin-bottom: 4px;
   }
-  .hero-desc {
-    font-size: 0.92rem;
-    margin-bottom: 16px;
-  }
-  .hero-grid,
-  .integration-grid,
-  .gallery-grid,
-  .footer-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-  .hero-highlights {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+  .hero-brand-summary .hero-pill {
+    font-size: 0.72rem;
+    padding: 3px 10px;
     margin-bottom: 6px;
   }
-  .highlight-item {
-    padding: 9px 10px;
-    font-size: 0.8rem;
-  }
-  .hero-cta {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .hero-cta .btn {
-    padding: 10px 10px;
+  .hero-brand-summary .hero-desc {
     font-size: 0.82rem;
-    text-align: center;
+    margin-bottom: 10px;
   }
+  .hero-quick-links {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .quick-link-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 0.76rem;
+    padding: 5px 10px;
+  }
+  .section.section-tight,
   .section {
-    padding: 28px 0;
+    padding: 18px 0;
+  }
+  .section-header {
+    margin-bottom: 14px;
   }
   .bestseller-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1305,10 +1385,15 @@ button, input, select, textarea {
     padding: 10px;
   }
   .best-visual {
-    height: 130px;
+    height: 120px;
+  }
+  .best-price-row {
+    flex-wrap: wrap;
+    gap: 6px;
   }
   .category-tabs {
-    flex-wrap: nowrap;
+    display: flex;
+    flex-wrap: nowrap !important;
     overflow-x: auto;
     padding-bottom: 6px;
     -webkit-overflow-scrolling: touch;
@@ -1319,7 +1404,10 @@ button, input, select, textarea {
     padding: 7px 12px;
     font-size: 0.82rem;
   }
-  .menu-grid {
+  .gallery-grid,
+  .footer-grid,
+  .menu-grid,
+  .topping-list {
     grid-template-columns: 1fr;
     gap: 12px;
   }
@@ -1328,11 +1416,8 @@ button, input, select, textarea {
     gap: 12px;
   }
   .menu-thumb {
-    width: 86px;
-    height: 86px;
-  }
-  .topping-list {
-    grid-template-columns: 1fr;
+    width: 84px;
+    height: 84px;
   }
   .sticky-cart-bar {
     bottom: 10px;
@@ -1340,16 +1425,16 @@ button, input, select, textarea {
     padding: 8px 10px 8px 16px;
   }
   .sticky-cart-info {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     gap: 8px;
   }
   .floating-contact {
     right: 10px;
     bottom: 72px;
-    gap: 7px;
+    gap: 6px;
   }
   .float-btn {
-    padding: 8px 12px;
-    font-size: 0.78rem;
+    padding: 7px 11px;
+    font-size: 0.76rem;
   }
 }
