@@ -108,6 +108,12 @@ button, input, select, textarea {
   text-decoration: none;
   color: inherit;
   min-width: 0;
+  flex: 1;
+}
+
+.brand-lockup > div:last-child {
+  min-width: 0;
+  flex: 1;
 }
 
 .brand-seal {
@@ -1335,8 +1341,13 @@ button, input, select, textarea {
     padding: 12px 0 16px;
   }
   .hero-compact-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
+  }
+  .hero-top-banner,
+  .hero-brand-summary {
+    min-width: 0;
+    max-width: 100%;
   }
   .hero-top-banner {
     border-radius: 12px;
@@ -1345,13 +1356,16 @@ button, input, select, textarea {
     max-height: 145px;
   }
   .hero-brand-summary h1 {
-    font-size: 1.32rem;
+    font-size: 1.28rem;
     margin-bottom: 4px;
+    word-break: break-word;
   }
   .hero-brand-summary .hero-pill {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     padding: 3px 10px;
     margin-bottom: 6px;
+    max-width: 100%;
+    white-space: normal;
   }
   .hero-brand-summary .hero-desc {
     font-size: 0.82rem;
@@ -1428,9 +1442,14 @@ button, input, select, textarea {
     font-size: 0.84rem;
     gap: 8px;
   }
+  .toast {
+    bottom: 82px;
+    max-width: calc(100vw - 24px);
+    text-align: center;
+  }
   .floating-contact {
     right: 10px;
-    bottom: 72px;
+    bottom: 84px;
     gap: 6px;
   }
   .float-btn {
