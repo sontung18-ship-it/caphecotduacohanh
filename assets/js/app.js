@@ -379,36 +379,6 @@
     setDistanceStatusHtml("⏳ Đang đo quãng đường từ 59 Tương Mai tới địa chỉ của bạn...");
 
     try {
-      // Nếu quán có cấu hình backend Ahamove API v3 riêng thì ưu tiên gọi API thật
-      if (window.SHOP_CONFIG.ahamoveProxyUrl) {
-        const name = (document.getElementById("custName")?.value || "Khách đặt web").trim();
-        const phone = (document.getElementById("custPhone")?.value || "0900000000").trim();
-        const resp = await fetch(`${window.SHOP_CONFIG.ahamoveProxyUrl}/api/ahamove/estimate`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            customerAddress: `${addr}, Hà Nội`,
-            customerName: name,
-            customerPhone: phone,
-            serviceId: state.selectedServiceId
-          })
-        });
-        if (resp.ok) {
-          const data = await resp.json();
-          if (typeof data.total_fee === "number") {
-            state.autoProxyFee = data.total_fee;
-            state.autoDistanceKm = typeof data.distance === "number" ? Number(data.distance.toFixed(1)) : state.autoDistanceKm;
-            state.autoMatchedAddress = addr;
-            setDistanceStatusHtml(
-              `✅ <strong>Giá Ahamove trực tiếp:</strong> ${formatVnd(data.total_fee)}` +
-                (state.autoDistanceKm ? ` (${state.autoDistanceKm} km)` : "")
-            );
-            updateCartUI();
-            return;
-          }
-        }
-      }
-
       state.autoProxyFee = null;
       const query = /hà nội|ha noi/i.test(addr) ? `${addr}, Việt Nam` : `${addr}, Hà Nội, Việt Nam`;
       const geoUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
@@ -428,6 +398,47 @@
 
       const destLat = Number(geoJson[0].lat);
       const destLon = Number(geoJson[0].lon);
+      const matchedLabel = geoJson[0].display_name.split(",").slice(0, 3).join(", ");
+
+      // Nếu quán đã gắn Cloudflare Worker / server trung gian kết nối Ahamove API v3 thì ưu tiên lấy giá trực tiếp từ Ahamove
+      if (window.SHOP_CONFIG.ahamoveProxyUrl) {
+        try {
+          const name = (document.getElementById("custName")?.value || "Khách đặt web").trim();
+          const phone = (document.getElementById("custPhone")?.value || "84900000000").trim();
+          const proxyBase = window.SHOP_CONFIG.ahamoveProxyUrl.replace(/\/+$/, "");
+          const resp = await fetch(`${proxyBase}/api/ahamove/estimate`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              customerAddress: matchedLabel || `${addr}, Hà Nội`,
+              customerName: name,
+              customerPhone: phone,
+              destLat,
+              destLng: destLon,
+              serviceId: state.selectedServiceId
+            })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (typeof data.total_fee === "number") {
+              state.autoProxyFee = data.total_fee;
+              state.autoDistanceKm =
+                typeof data.distance === "number" ? Number(data.distance.toFixed(1)) : state.autoDistanceKm;
+              state.autoMatchedAddress = matchedLabel;
+              setDistanceStatusHtml(
+                `✅ <strong>Giá Ahamove trực tiếp:</strong> ${formatVnd(data.total_fee)}` +
+                  (state.autoDistanceKm ? ` (~${state.autoDistanceKm} km)` : "") +
+                  `<br><span style="font-size:0.74rem;color:var(--text-muted);">Điểm nhận: ${matchedLabel}</span>`
+              );
+              updateCartUI();
+              return;
+            }
+          }
+        } catch {
+          // Fallback về đo quãng đường bản đồ nếu proxy tạm thời không phản hồi
+        }
+      }
+
       let distanceKm = null;
 
       try {
@@ -604,7 +615,7 @@
     const lines = [
       `ĐƠN ĐẶT MÓN - CÀ PHÊ CỐT DỪA CÔ HẠNH (HÀ NỘI)`,
       `Mã đơn: ${orderCode}`,
-      `Cơ sở: 59 Tương Mai, Hoàng Mai, Hà Nội`,
+      `Cơ sở: Số 59 đường Tương Mai, phường Tương Mai, Thành phố Hà Nội`,
       `----------------------------------------`,
       `Khách hàng: ${customerName}`,
       `Số điện thoại: ${customerPhone}`,
@@ -639,12 +650,40 @@
     if (orderNote) {
       lines.push(`Ghi chú chung: ${orderNote}`);
     }
-    lines.push(`Liên hệ quán / Zalo: ${window.SHOP_CONFIG.phoneDisplay}`);
+    lines.push(`Liên hệ quán / Zalo đặt đơn: ${window.SHOP_CONFIG.phoneDisplay}`);
+    if (window.SHOP_CONFIG.cskhPhoneDisplay) {
+      lines.push(`CSKH & Mua sỉ (Zalo/ĐT): ${window.SHOP_CONFIG.cskhPhoneDisplay}`);
+    }
     if (window.SHOP_CONFIG.domain) {
       lines.push(`Website: ${window.SHOP_CONFIG.domain}`);
     }
 
     return lines.join("\n");
+  }
+
+  async function copyTextReliable(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fallback sang execCommand ben duoi
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
   }
 
   async function handleSubmitOrder(event) {
@@ -664,18 +703,24 @@
       return;
     }
     if (state.deliveryMethod === "ahamove" && !address) {
-      showToast("Vui lòng nhập địa chỉ giao hàng tại Hà Nội cho tài xế Ahamove.");
+      showToast("Vui lòng nhập địa chỉ giao hàng tại Hà Nội.");
       return;
     }
 
     const orderCode = "CH29-" + String(Date.now()).slice(-5);
     const ticketText = buildOrderTicketText(orderCode, name, phone, address, note);
 
-    try {
-      await navigator.clipboard.writeText(ticketText);
-      showToast("Đã tự động sao chép phiếu đơn hàng!");
-    } catch {
-      // Clipboard may require HTTPS or explicit permission; modal still lets user copy.
+    const copied = await copyTextReliable(ticketText);
+    if (copied) {
+      showToast("Đã tự động sao chép phiếu đơn! Hãy mở Zalo và bấm Dán.");
+    }
+
+    if (window.SHOP_CONFIG.orderWebhookUrl) {
+      fetch(window.SHOP_CONFIG.orderWebhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderCode, name, phone, address, note, ticketText })
+      }).catch(() => {});
     }
 
     document.getElementById("orderTicketPreview").textContent = ticketText;
@@ -861,14 +906,15 @@
       document.getElementById("orderSuccessBackdrop").classList.remove("open");
     });
 
+    document.getElementById("openZaloOrderBtn")?.addEventListener("click", () => {
+      const text = document.getElementById("orderTicketPreview").textContent;
+      if (text) copyTextReliable(text);
+    });
+
     document.getElementById("copyTicketBtn")?.addEventListener("click", async () => {
       const text = document.getElementById("orderTicketPreview").textContent;
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast("Đã sao chép nội dung đơn hàng!");
-      } catch {
-        showToast("Vui lòng bôi đen và copy thủ công.");
-      }
+      const ok = await copyTextReliable(text);
+      showToast(ok ? "Đã sao chép nội dung đơn hàng!" : "Vui lòng bôi đen và copy thủ công.");
     });
 
     document.getElementById("clearCartAfterOrderBtn")?.addEventListener("click", () => {

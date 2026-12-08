@@ -3,7 +3,7 @@
 window.SHOP_CONFIG = {
   "brandName": "Cà phê cốt dừa Cô Hạnh",
   "branchName": "Chi nhánh Hà Nội — Cơ sở 29",
-  "address": "Số 59 Tương Mai, Tương Mai, Hoàng Mai, Hà Nội",
+  "address": "Số 59 đường Tương Mai, phường Tương Mai, Thành phố Hà Nội",
   "openHours": "08:00 AM - 23:00 PM",
   "phoneRaw": "0931212282",
   "phoneDisplay": "0931.212.282",
@@ -11,10 +11,13 @@ window.SHOP_CONFIG = {
   "ahamoveWebUrl": "https://app.ahamove.com",
   "ahamoveApiDocsUrl": "https://developers.ahamove.com",
   "checkinDiscountRate": 0.1,
-  "googleMapsQuery": "59 Tương Mai, Hoàng Mai, Hà Nội",
+  "googleMapsQuery": "59 đường Tương Mai, phường Tương Mai, Thành phố Hà Nội",
   "domain": "https://caphecotduacohanh.vn",
   "facebookUrl": "https://www.facebook.com/cafecotduacohanh.com.vn",
-  "ahamoveProxyUrl": "https://ahamove-cohanh.sontung18.workers.dev"
+  "ahamoveProxyUrl": "https://ahamove-cohanh.sontung18.workers.dev",
+  "cskhPhoneRaw": "0916590389",
+  "cskhPhoneDisplay": "0916.590.389",
+  "cskhZaloUrl": "https://zalo.me/0916590389"
 };
 
 window.MENU_CATEGORIES = [
