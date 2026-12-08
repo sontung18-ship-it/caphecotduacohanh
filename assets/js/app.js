@@ -1,6 +1,8 @@
 (() => {
   const STORAGE_KEY = "co_hanh_hanoi_cart_v1";
 
+  const SHOP_COORDS = { lat: 20.9884, lon: 105.8505 }; // Số 59 Tương Mai, Hoàng Mai, Hà Nội
+
   const state = {
     activeCategory: "all",
     searchQuery: "",
@@ -8,6 +10,10 @@
     deliveryMethod: "ahamove", // 'ahamove' | 'pickup'
     selectedZoneId: window.AHAMOVE_ZONES[0].id,
     selectedServiceId: window.AHAMOVE_SERVICES[0].id,
+    autoDistanceKm: null,
+    autoMatchedAddress: "",
+    autoProxyFee: null,
+    autoCalculating: false,
     checkinDiscount: false,
     modalItem: null,
     modalSizeIdx: 0,
@@ -283,9 +289,14 @@
         <label class="option-label" for="modalNoteInput">Ghi chú cho quán (ít ngọt, ít đá...)</label>
         <input id="modalNoteInput" class="form-control" type="text" placeholder="Ví dụ: Ít đá, để riêng cốt dừa..." value="${state.modalNote.replace(/"/g, "&quot;")}" />
       </div>
-      <button id="confirmAddToCartBtn" type="button" class="btn btn-primary" style="width: 100%; padding: 13px;">
-        Thêm vào giỏ — ${formatVnd(computeModalUnitTotal())}
-      </button>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button id="confirmAddToCartBtn" type="button" class="btn btn-outline" style="width: 100%; padding: 12px;">
+          + Thêm vào giỏ (${formatVnd(computeModalUnitTotal())})
+        </button>
+        <button id="addAndOpenCartBtn" type="button" class="btn btn-primary" style="width: 100%; padding: 12px;">
+          Đặt ngay món này →
+        </button>
+      </div>
     `;
   }
 
@@ -330,20 +341,160 @@
     showToast(`Đã thêm ${item.name} vào giỏ hàng`);
   }
 
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function calculateAhamoveFeeFromKm(km, serviceId) {
+    // Biểu phí tham chiếu Ahamove Hà Nội:
+    // - Siêu Tốc (HAN-BIKE): 15.709đ cho 2km đầu + 5.400đ/km từ km thứ 3
+    // - Tiết Kiệm (HAN-EXPRESS-2H): 13.745đ cho 2km đầu + 4.909đ/km từ km thứ 3
+    const isEconomy = serviceId === "HAN-EXPRESS-2H";
+    const base2Km = isEconomy ? 13745 : 15709;
+    const perKm = isEconomy ? 4909 : 5400;
+    const raw = km <= 2 ? base2Km : base2Km + (km - 2) * perKm;
+    return Math.max(14000, Math.round(raw / 1000) * 1000);
+  }
+
+  function setDistanceStatusHtml(html) {
+    const box = document.getElementById("distanceStatusBox");
+    if (box) box.innerHTML = html;
+  }
+
+  async function calculateShippingFromAddress(rawAddress) {
+    const addr = (rawAddress || "").trim();
+    if (addr.length < 5) {
+      setDistanceStatusHtml("Vui lòng nhập rõ số nhà, tên đường hoặc phường tại Hà Nội.");
+      return;
+    }
+
+    state.autoCalculating = true;
+    setDistanceStatusHtml("⏳ Đang đo quãng đường từ 59 Tương Mai tới địa chỉ của bạn...");
+
+    try {
+      // Nếu quán có cấu hình backend Ahamove API v3 riêng thì ưu tiên gọi API thật
+      if (window.SHOP_CONFIG.ahamoveProxyUrl) {
+        const name = (document.getElementById("custName")?.value || "Khách đặt web").trim();
+        const phone = (document.getElementById("custPhone")?.value || "0900000000").trim();
+        const resp = await fetch(`${window.SHOP_CONFIG.ahamoveProxyUrl}/api/ahamove/estimate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customerAddress: `${addr}, Hà Nội`,
+            customerName: name,
+            customerPhone: phone,
+            serviceId: state.selectedServiceId
+          })
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (typeof data.total_fee === "number") {
+            state.autoProxyFee = data.total_fee;
+            state.autoDistanceKm = typeof data.distance === "number" ? Number(data.distance.toFixed(1)) : state.autoDistanceKm;
+            state.autoMatchedAddress = addr;
+            setDistanceStatusHtml(
+              `✅ <strong>Giá Ahamove trực tiếp:</strong> ${formatVnd(data.total_fee)}` +
+                (state.autoDistanceKm ? ` (${state.autoDistanceKm} km)` : "")
+            );
+            updateCartUI();
+            return;
+          }
+        }
+      }
+
+      state.autoProxyFee = null;
+      const query = /hà nội|ha noi/i.test(addr) ? `${addr}, Việt Nam` : `${addr}, Hà Nội, Việt Nam`;
+      const geoUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+        query
+      )}&format=json&limit=1&viewbox=105.65,21.18,106.02,20.82&bounded=1`;
+      const geoRes = await fetch(geoUrl, { headers: { Accept: "application/json" } });
+      const geoJson = await geoRes.json();
+
+      if (!Array.isArray(geoJson) || geoJson.length === 0) {
+        state.autoDistanceKm = null;
+        setDistanceStatusHtml(
+          "⚠️ Chưa định vị được chính xác địa chỉ này trên bản đồ. Bạn hãy nhập thêm tên đường/quận hoặc chọn nhanh khu vực bên dưới."
+        );
+        updateCartUI();
+        return;
+      }
+
+      const destLat = Number(geoJson[0].lat);
+      const destLon = Number(geoJson[0].lon);
+      let distanceKm = null;
+
+      try {
+        const routeUrl = `https://router.project-osrm.org/route/v1/driving/${SHOP_COORDS.lon},${SHOP_COORDS.lat};${destLon},${destLat}?overview=false`;
+        const routeRes = await fetch(routeUrl);
+        const routeJson = await routeRes.json();
+        if (routeJson && routeJson.routes && routeJson.routes[0]) {
+          distanceKm = routeJson.routes[0].distance / 1000;
+        }
+      } catch {
+        // Fallback sang khoảng cách đường chim bay x hệ số đường phố Hà Nội
+      }
+
+      if (distanceKm === null) {
+        distanceKm = haversineKm(SHOP_COORDS.lat, SHOP_COORDS.lon, destLat, destLon) * 1.32;
+      }
+
+      state.autoDistanceKm = Math.max(0.5, Number(distanceKm.toFixed(1)));
+      state.autoMatchedAddress = geoJson[0].display_name.split(",").slice(0, 3).join(", ");
+      const estFee = calculateAhamoveFeeFromKm(state.autoDistanceKm, state.selectedServiceId);
+      setDistanceStatusHtml(
+        `✅ <strong>Đã đo quãng đường:</strong> ~${state.autoDistanceKm} km → Phí Ahamove dự kiến: <strong>${formatVnd(
+          estFee
+        )}</strong><br><span style="font-size:0.74rem;color:var(--text-muted);">Điểm nhận: ${state.autoMatchedAddress}</span>`
+      );
+      updateCartUI();
+    } catch {
+      state.autoDistanceKm = null;
+      setDistanceStatusHtml(
+        "⚠️ Không kết nối được bản đồ lúc này. Hệ thống tạm dùng mức ước tính theo khu vực bên dưới."
+      );
+      updateCartUI();
+    } finally {
+      state.autoCalculating = false;
+    }
+  }
+
   function getShippingEstimate() {
     if (state.deliveryMethod === "pickup") {
       return { fee: 0, label: "Nhận tại quán (0đ)" };
     }
-    const zone =
-      window.AHAMOVE_ZONES.find((z) => z.id === state.selectedZoneId) ||
-      window.AHAMOVE_ZONES[0];
     const service =
       window.AHAMOVE_SERVICES.find((s) => s.id === state.selectedServiceId) ||
       window.AHAMOVE_SERVICES[0];
+
+    if (typeof state.autoProxyFee === "number") {
+      return {
+        fee: state.autoProxyFee,
+        label: `${service.name}${state.autoDistanceKm ? ` (${state.autoDistanceKm} km)` : ""}`
+      };
+    }
+
+    if (typeof state.autoDistanceKm === "number") {
+      const fee = calculateAhamoveFeeFromKm(state.autoDistanceKm, service.id);
+      return {
+        fee,
+        label: `${service.name} (~${state.autoDistanceKm} km theo bản đồ)`
+      };
+    }
+
+    const zone =
+      window.AHAMOVE_ZONES.find((z) => z.id === state.selectedZoneId) ||
+      window.AHAMOVE_ZONES[0];
     const rawFee = Math.round((zone.baseFee * service.multiplier) / 1000) * 1000;
     return {
       fee: rawFee,
-      label: `${service.name} (${zone.distanceKm} km dự kiến)`
+      label: `${service.name} (~${zone.distanceKm} km khu vực)`
     };
   }
 
@@ -424,6 +575,15 @@
         ? `~${formatVnd(totals.shipping)}`
         : "0đ";
     document.getElementById("summaryTotal").textContent = formatVnd(totals.total);
+
+    const stickyBar = document.getElementById("stickyCartBar");
+    const stickyCount = document.getElementById("stickyCartCount");
+    const stickySub = document.getElementById("stickyCartSubtotal");
+    if (stickyBar && stickyCount && stickySub) {
+      stickyCount.textContent = `🛒 ${totalCount} món`;
+      stickySub.textContent = formatVnd(totals.subtotal);
+      stickyBar.classList.toggle("visible", totalCount > 0);
+    }
   }
 
   function openCartDrawer() {
@@ -449,7 +609,8 @@
       `Khách hàng: ${customerName}`,
       `Số điện thoại: ${customerPhone}`,
       state.deliveryMethod === "ahamove"
-        ? `Giao hàng: Ahamove (${service.name}) -> ${customerAddress} [${zone.label}]`
+        ? `Giao hàng: Ahamove (${service.name}) -> ${customerAddress}` +
+          (state.autoDistanceKm ? ` (~${state.autoDistanceKm} km)` : ` [${zone.label}]`)
         : `Hình thức: Khách tự đến quán lấy (59 Tương Mai)`,
       `----------------------------------------`,
       `CHI TIẾT MÓN:`
@@ -590,6 +751,12 @@
         return;
       }
 
+      if (e.target.id === "addAndOpenCartBtn") {
+        addCurrentModalItemToCart();
+        openCartDrawer();
+        return;
+      }
+
       const incBtn = e.target.closest("[data-cart-inc]");
       if (incBtn) {
         const idx = Number(incBtn.dataset.cartInc);
@@ -658,6 +825,16 @@
     }
 
     document.getElementById("openCartBtn")?.addEventListener("click", openCartDrawer);
+    document.getElementById("stickyOpenCartBtn")?.addEventListener("click", openCartDrawer);
+    document.getElementById("calcDistanceBtn")?.addEventListener("click", () => {
+      const addr = document.getElementById("custAddress")?.value || "";
+      calculateShippingFromAddress(addr);
+    });
+    document.getElementById("custAddress")?.addEventListener("change", (e) => {
+      if ((e.target.value || "").trim().length >= 6) {
+        calculateShippingFromAddress(e.target.value);
+      }
+    });
     document.getElementById("heroOrderNowBtn")?.addEventListener("click", () => {
       document.getElementById("menu-section")?.scrollIntoView({ behavior: "smooth" });
     });
@@ -711,11 +888,26 @@
 
     document.getElementById("ahamoveZoneSelect")?.addEventListener("change", (e) => {
       state.selectedZoneId = e.target.value;
+      state.autoDistanceKm = null;
+      state.autoProxyFee = null;
+      setDistanceStatusHtml("Đang dùng mức cước dự kiến theo khu vực bạn đã chọn.");
       updateCartUI();
     });
 
     document.getElementById("ahamoveServiceSelect")?.addEventListener("change", (e) => {
       state.selectedServiceId = e.target.value;
+      if (window.SHOP_CONFIG.ahamoveProxyUrl && state.autoMatchedAddress) {
+        calculateShippingFromAddress(document.getElementById("custAddress")?.value || "");
+        return;
+      }
+      if (typeof state.autoDistanceKm === "number") {
+        const estFee = calculateAhamoveFeeFromKm(state.autoDistanceKm, state.selectedServiceId);
+        setDistanceStatusHtml(
+          `✅ <strong>Đã đo quãng đường:</strong> ~${state.autoDistanceKm} km → Phí Ahamove dự kiến: <strong>${formatVnd(
+            estFee
+          )}</strong><br><span style="font-size:0.74rem;color:var(--text-muted);">Điểm nhận: ${state.autoMatchedAddress}</span>`
+        );
+      }
       updateCartUI();
     });
 
