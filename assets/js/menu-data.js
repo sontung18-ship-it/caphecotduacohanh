@@ -1038,7 +1038,7 @@ window.MENU_ITEMS = [
       "emoji": "🥖🔥",
       "tag": "Best Seller"
     },
-    "image": "assets/images/menu/banh-mi-que.jpg"
+    "image": "assets/images/menu/banh-mi-que.jpg?v=20261209c"
   },
   {
     "id": "top-dua-kho",
