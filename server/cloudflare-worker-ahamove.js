@@ -257,9 +257,19 @@ export default {
         }
 
         const body = await request.json();
-        const rawText =
+        const phoneDigits = String(body.phone || "").replace(/\D+/g, "");
+        const customerZaloPhone =
+          phoneDigits.startsWith("84") && phoneDigits.length >= 10
+            ? "0" + phoneDigits.slice(2)
+            : phoneDigits;
+
+        let rawText =
           (body.ticketText && String(body.ticketText).trim()) ||
           `ĐƠN HÀNG MỚI ${body.orderCode || ""}\nKhách: ${body.name || ""} (${body.phone || ""})\nĐịa chỉ: ${body.address || "Tự đến lấy"}\nGhi chú: ${body.note || ""}`;
+
+        if (customerZaloPhone && !rawText.includes(`zalo.me/${customerZaloPhone}`)) {
+          rawText += `\n💬 Chat Zalo với khách: https://zalo.me/${customerZaloPhone}`;
+        }
 
         const zaloText = rawText.length > 1900 ? rawText.slice(0, 1900) + "\n..." : rawText;
 
