@@ -623,11 +623,21 @@
     document.getElementById("cartDrawerBackdrop").classList.remove("open");
   }
 
+  function normalizeVnPhoneForZalo(rawPhone) {
+    const digits = String(rawPhone || "").replace(/\D+/g, "");
+    if (!digits) return "";
+    if (digits.startsWith("84") && digits.length >= 10) {
+      return "0" + digits.slice(2);
+    }
+    return digits;
+  }
+
   function buildOrderTicketText(orderCode, customerName, customerPhone, customerAddress, orderNote) {
     const totals = calculateTotals();
     const shippingInfo = getShippingEstimate();
     const zone = window.AHAMOVE_ZONES.find((z) => z.id === state.selectedZoneId);
     const service = window.AHAMOVE_SERVICES.find((s) => s.id === state.selectedServiceId);
+    const zaloPhone = normalizeVnPhoneForZalo(customerPhone);
 
     const lines = [
       `ĐƠN ĐẶT MÓN - CÀ PHÊ CỐT DỪA CÔ HẠNH (HÀ NỘI)`,
@@ -636,6 +646,7 @@
       `----------------------------------------`,
       `Khách hàng: ${customerName}`,
       `Số điện thoại: ${customerPhone}`,
+      ...(zaloPhone ? [`💬 Bấm chat Zalo trực tiếp với khách: https://zalo.me/${zaloPhone}`] : []),
       state.deliveryMethod === "ahamove"
         ? `Giao hàng: Ahamove (${service.name}) -> ${customerAddress}` +
           (state.autoDistanceKm ? ` (~${state.autoDistanceKm} km)` : ` [${zone.label}]`)
