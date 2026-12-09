@@ -575,7 +575,7 @@ window.MENU_ITEMS = [
       "emoji": "🥑🥥",
       "tag": "Menu mới"
     },
-    "image": "assets/images/menu/kem-bo-dua.jpg?v=20261209d"
+    "image": "assets/images/menu/bo-gia-dua-non.jpg?v=20261209g"
   },
   {
     "id": "matcha-latte",
@@ -618,7 +618,7 @@ window.MENU_ITEMS = [
       "emoji": "🥑🥤",
       "tag": "Nguyên chất"
     },
-    "image": "assets/images/menu/kem-bo-dua.jpg?v=20261209d"
+    "image": "assets/images/menu/sinh-to-bo.jpg?v=20261209g"
   },
   {
     "id": "sua-chua-thach",
