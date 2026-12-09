@@ -137,16 +137,21 @@ export default {
               // ignore cache errors
             }
 
-            if (!env.ZALO_SHOP_CHAT_ID) {
+            const textLower = String(msg?.text || "").toLowerCase();
+            const wantsId =
+              !env.ZALO_SHOP_CHAT_ID ||
+              /\b(id|chatid|chat_id|ok|ketnoi)\b/.test(textLower);
+
+            if (wantsId) {
               await fetch(`https://bot-api.zaloplatforms.com/bot${env.ZALO_BOT_TOKEN}/sendMessage`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                   chat_id: String(chatId),
                   text:
-                    `✅ Bot Cà phê cốt dừa Cô Hạnh đã nhận tín hiệu kết nối!\n` +
-                    `📌 Mã chat_id của bạn là:\n${chatId}\n\n` +
-                    `Hãy gửi mã này lại cho trợ lý AI (hoặc dán vào ZALO_SHOP_CHAT_ID trên Cloudflare) để kích hoạt bắn đơn hàng tự động.`
+                    `✅ Bot Cà phê cốt dừa Cô Hạnh đã nhận tín hiệu!\n` +
+                    `📌 Mã chat_id (${msg?.chat?.chat_type || "CHAT"}):\n${chatId}\n\n` +
+                    `Hãy gửi mã này lại cho trợ lý AI để cập nhật nơi nhận đơn.`
                 })
               }).catch(() => {});
             }
@@ -258,27 +263,43 @@ export default {
 
         const zaloText = rawText.length > 1900 ? rawText.slice(0, 1900) + "\n..." : rawText;
 
-        const sendResp = await fetch(
-          `https://bot-api.zaloplatforms.com/bot${env.ZALO_BOT_TOKEN}/sendMessage`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              chat_id: shopChatId,
-              text: zaloText
-            })
-          }
+        const targetIds = shopChatId
+          .split(",")
+          .map((x) => x.trim())
+          .filter(Boolean);
+
+        const results = await Promise.all(
+          targetIds.map(async (cid) => {
+            const sendResp = await fetch(
+              `https://bot-api.zaloplatforms.com/bot${env.ZALO_BOT_TOKEN}/sendMessage`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  chat_id: cid,
+                  text: zaloText
+                })
+              }
+            );
+            const sendJson = await sendResp.json().catch(() => ({}));
+            return {
+              chat_id: cid,
+              ok: Boolean(sendResp.ok && sendJson?.ok === true),
+              messageId: sendJson?.result?.message_id || null,
+              detail: sendJson
+            };
+          })
         );
 
-        const sendJson = await sendResp.json();
-        const sent = Boolean(sendResp.ok && sendJson?.ok === true);
+        const firstOk = results.find((r) => r.ok);
+        const sent = Boolean(firstOk);
 
         return new Response(
           JSON.stringify({
             ok: sent,
             sentToZalo: sent,
-            messageId: sendJson?.result?.message_id || null,
-            detail: sent ? undefined : sendJson
+            messageId: firstOk?.messageId || null,
+            results: sent ? undefined : results
           }),
           { status: sent ? 200 : 502, headers }
         );
