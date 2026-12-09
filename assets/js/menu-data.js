@@ -12,6 +12,7 @@ window.SHOP_CONFIG = {
   "ahamoveApiDocsUrl": "",
   "checkinDiscountRate": 0.1,
   "googleMapsQuery": "59 P. Tương Mai, Tương Mai, Hà Nội 10000, Việt Nam",
+  "googleMapsUrl": "https://maps.app.goo.gl/BVkB4VRqidGmhpX89",
   "domain": "https://caphecotduacohanh.vn",
   "facebookUrl": "https://www.facebook.com/cafecotduacohanh.com.vn",
   "ahamoveProxyUrl": "",
