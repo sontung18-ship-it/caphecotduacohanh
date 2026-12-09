@@ -477,9 +477,9 @@
       state.autoMatchedAddress = geoJson[0].display_name.split(",").slice(0, 3).join(", ");
       const estFee = calculateAhamoveFeeFromKm(state.autoDistanceKm, state.selectedServiceId);
       setDistanceStatusHtml(
-        `✅ <strong>Đã đo quãng đường:</strong> ~${state.autoDistanceKm} km → Phí Ahamove dự kiến: <strong>${formatVnd(
+        `✅ <strong>Đã đo quãng đường:</strong> ~${state.autoDistanceKm} km → Phí ship dự kiến: <strong>${formatVnd(
           estFee
-        )}</strong><br><span style="font-size:0.74rem;color:var(--text-muted);">Điểm nhận: ${state.autoMatchedAddress}</span>`
+        )}</strong><br><span style="font-size:0.74rem;color:var(--text-muted);">Điểm nhận: ${state.autoMatchedAddress} (Quán sẽ tự đặt ship giao bạn)</span>`
       );
       updateCartUI();
     } catch {
@@ -648,7 +648,7 @@
       `Số điện thoại: ${customerPhone}`,
       ...(zaloPhone ? [`💬 Bấm chat Zalo trực tiếp với khách: https://zalo.me/${zaloPhone}`] : []),
       state.deliveryMethod === "ahamove"
-        ? `Giao hàng: Ahamove (${service.name}) -> ${customerAddress}` +
+        ? `Giao hàng: Ship tận nơi (${service.name}) -> ${customerAddress}` +
           (state.autoDistanceKm ? ` (~${state.autoDistanceKm} km)` : ` [${zone.label}]`)
         : `Hình thức: Khách tự đến quán lấy (59 Tương Mai)`,
       `----------------------------------------`,
@@ -672,7 +672,7 @@
       lines.push(`Ưu đãi Check-in tại quán (-10%): -${formatVnd(totals.discount)}`);
     }
     if (state.deliveryMethod === "ahamove") {
-      lines.push(`Phí ship Ahamove dự kiến (${shippingInfo.label}): ~${formatVnd(totals.shipping)}`);
+      lines.push(`Phí ship dự kiến (${shippingInfo.label}): ~${formatVnd(totals.shipping)} (Quán tự đặt ship)`);
     }
     lines.push(`TỔNG CỘNG DỰ KIẾN: ${formatVnd(totals.total)}`);
     if (orderNote) {
@@ -1094,9 +1094,9 @@
       if (typeof state.autoDistanceKm === "number") {
         const estFee = calculateAhamoveFeeFromKm(state.autoDistanceKm, state.selectedServiceId);
         setDistanceStatusHtml(
-          `✅ <strong>Đã đo quãng đường:</strong> ~${state.autoDistanceKm} km → Phí Ahamove dự kiến: <strong>${formatVnd(
+          `✅ <strong>Đã đo quãng đường:</strong> ~${state.autoDistanceKm} km → Phí ship dự kiến: <strong>${formatVnd(
             estFee
-          )}</strong><br><span style="font-size:0.74rem;color:var(--text-muted);">Điểm nhận: ${state.autoMatchedAddress}</span>`
+          )}</strong><br><span style="font-size:0.74rem;color:var(--text-muted);">Điểm nhận: ${state.autoMatchedAddress} (Quán sẽ tự đặt ship giao bạn)</span>`
         );
       }
       updateCartUI();

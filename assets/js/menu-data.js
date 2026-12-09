@@ -8,16 +8,16 @@ window.SHOP_CONFIG = {
   "phoneRaw": "0931212282",
   "phoneDisplay": "0931.212.282",
   "zaloUrl": "https://zalo.me/0931212282",
-  "ahamoveWebUrl": "https://app.ahamove.com",
-  "ahamoveApiDocsUrl": "https://developers.ahamove.com",
+  "ahamoveWebUrl": "",
+  "ahamoveApiDocsUrl": "",
   "checkinDiscountRate": 0.1,
   "googleMapsQuery": "59 đường Tương Mai, phường Tương Mai, Thành phố Hà Nội",
   "domain": "https://caphecotduacohanh.vn",
   "facebookUrl": "https://www.facebook.com/cafecotduacohanh.com.vn",
-  "ahamoveProxyUrl": "https://ahamove-cohanh.sontung18.workers.dev",
+  "ahamoveProxyUrl": "",
   "orderWebhookUrl": "https://ahamove-cohanh.sontung18.workers.dev/api/order/zalo",
   "zaloOaId": "112143012289330050",
-  "zaloOaUrl": "https://zalo.me/112143012289330050",
+  "zaloOaUrl": "",
   "cskhPhoneRaw": "0916590389",
   "cskhPhoneDisplay": "0916.590.389",
   "cskhZaloUrl": "https://zalo.me/0916590389"
@@ -150,14 +150,14 @@ window.AHAMOVE_ZONES = [
 window.AHAMOVE_SERVICES = [
   {
     "id": "HAN-BIKE",
-    "name": "Ahamove Siêu Tốc",
+    "name": "Ship giao nhanh (Quán tự đặt)",
     "eta": "Giao nhanh 15 - 30 phút",
     "multiplier": 1.0,
     "badge": "Khuyên dùng cho đồ lạnh"
   },
   {
     "id": "HAN-EXPRESS-2H",
-    "name": "Ahamove Tiết Kiệm (2H)",
+    "name": "Ship tiết kiệm (Quán tự đặt)",
     "eta": "Giao trong 1 - 2 giờ",
     "multiplier": 0.8,
     "badge": "Tiết kiệm 20%"
