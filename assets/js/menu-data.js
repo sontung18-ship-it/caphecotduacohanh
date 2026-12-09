@@ -11,7 +11,7 @@ window.SHOP_CONFIG = {
   "ahamoveWebUrl": "",
   "ahamoveApiDocsUrl": "",
   "checkinDiscountRate": 0.1,
-  "googleMapsQuery": "59 đường Tương Mai, phường Tương Mai, Thành phố Hà Nội",
+  "googleMapsQuery": "59 P. Tương Mai, Tương Mai, Hà Nội 10000, Việt Nam",
   "domain": "https://caphecotduacohanh.vn",
   "facebookUrl": "https://www.facebook.com/cafecotduacohanh.com.vn",
   "ahamoveProxyUrl": "",
@@ -345,7 +345,7 @@ window.MENU_ITEMS = [
       "emoji": "🥑🥥",
       "tag": "Best Seller"
     },
-    "image": "assets/images/menu/kem-bo-dua.jpg"
+    "image": "assets/images/menu/kem-bo-dua.jpg?v=20261209d"
   },
   {
     "id": "kem-bo-dua-sau-rieng",
@@ -368,7 +368,7 @@ window.MENU_ITEMS = [
       "emoji": "🥑👑",
       "tag": "Đặc biệt"
     },
-    "image": "assets/images/menu/kem-bo-dua.jpg"
+    "image": "assets/images/menu/kem-bo-dua.jpg?v=20261209d"
   },
   {
     "id": "kem-bo-dua-xoai",
@@ -391,7 +391,7 @@ window.MENU_ITEMS = [
       "emoji": "🥑🥭",
       "tag": "Tươi mát"
     },
-    "image": "assets/images/menu/kem-bo-dua.jpg"
+    "image": "assets/images/menu/kem-bo-dua.jpg?v=20261209d"
   },
   {
     "id": "kem-dua-tuoi",
@@ -574,7 +574,7 @@ window.MENU_ITEMS = [
       "emoji": "🥑🥥",
       "tag": "Menu mới"
     },
-    "image": "assets/images/menu/kem-bo-dua.jpg"
+    "image": "assets/images/menu/kem-bo-dua.jpg?v=20261209d"
   },
   {
     "id": "matcha-latte",
@@ -617,7 +617,7 @@ window.MENU_ITEMS = [
       "emoji": "🥑🥤",
       "tag": "Nguyên chất"
     },
-    "image": "assets/images/menu/kem-bo-dua.jpg"
+    "image": "assets/images/menu/kem-bo-dua.jpg?v=20261209d"
   },
   {
     "id": "sua-chua-thach",
