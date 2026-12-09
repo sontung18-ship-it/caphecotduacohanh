@@ -71,7 +71,7 @@ async function getAhamoveToken(baseUrl, apiKey) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
     const headers = {
       "Content-Type": "application/json; charset=utf-8",
@@ -101,6 +101,79 @@ export default {
         }),
         { status: 200, headers }
       );
+    }
+
+    if (url.pathname === "/api/zalo/webhook" && request.method === "POST") {
+      try {
+        if (env.ZALO_WEBHOOK_SECRET) {
+          const got = request.headers.get("X-Bot-Api-Secret-Token") || "";
+          if (got !== env.ZALO_WEBHOOK_SECRET) {
+            return new Response(JSON.stringify({ ok: false, error: "Forbidden" }), { status: 403, headers });
+          }
+        }
+
+        const body = await request.json().catch(() => ({}));
+        const msg = body?.message || body?.result?.message || body;
+        const chatId = msg?.chat?.id || msg?.from?.id || body?.from?.id || null;
+        const senderName = msg?.from?.display_name || "";
+
+        if (chatId && env.ZALO_BOT_TOKEN) {
+          const work = (async () => {
+            try {
+              const cacheKey = new Request("https://ahamove-cohanh.internal/last-zalo-chat.json");
+              await caches.default.put(
+                cacheKey,
+                new Response(
+                  JSON.stringify({
+                    chat_id: String(chatId),
+                    sender_name: senderName,
+                    chat_type: msg?.chat?.chat_type || "",
+                    received_at: new Date().toISOString()
+                  }),
+                  { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400" } }
+                )
+              );
+            } catch {
+              // ignore cache errors
+            }
+
+            if (!env.ZALO_SHOP_CHAT_ID) {
+              await fetch(`https://bot-api.zaloplatforms.com/bot${env.ZALO_BOT_TOKEN}/sendMessage`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  chat_id: String(chatId),
+                  text:
+                    `✅ Bot Cà phê cốt dừa Cô Hạnh đã nhận tín hiệu kết nối!\n` +
+                    `📌 Mã chat_id của bạn là:\n${chatId}\n\n` +
+                    `Hãy gửi mã này lại cho trợ lý AI (hoặc dán vào ZALO_SHOP_CHAT_ID trên Cloudflare) để kích hoạt bắn đơn hàng tự động.`
+                })
+              }).catch(() => {});
+            }
+          })();
+          if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(work);
+          else await work;
+        }
+
+        return new Response(JSON.stringify({ ok: true, chat_id: chatId }), { status: 200, headers });
+      } catch (err) {
+        return new Response(JSON.stringify({ ok: false, error: err.message }), { status: 200, headers });
+      }
+    }
+
+    if (url.pathname === "/api/zalo/last-chat" && request.method === "GET") {
+      try {
+        const hit = await caches.default.match(
+          new Request("https://ahamove-cohanh.internal/last-zalo-chat.json")
+        );
+        if (!hit) {
+          return new Response(JSON.stringify({ ok: false, found: false }), { status: 200, headers });
+        }
+        const data = await hit.json();
+        return new Response(JSON.stringify({ ok: true, found: true, ...data }), { status: 200, headers });
+      } catch (err) {
+        return new Response(JSON.stringify({ ok: false, error: err.message }), { status: 500, headers });
+      }
     }
 
     if (url.pathname === "/api/zalo/updates" && request.method === "GET") {
@@ -151,7 +224,22 @@ export default {
 
     if (url.pathname === "/api/order/zalo" && request.method === "POST") {
       try {
-        if (!env.ZALO_BOT_TOKEN || !env.ZALO_SHOP_CHAT_ID) {
+        let shopChatId = (env.ZALO_SHOP_CHAT_ID || "").trim();
+        if (!shopChatId) {
+          try {
+            const hit = await caches.default.match(
+              new Request("https://ahamove-cohanh.internal/last-zalo-chat.json")
+            );
+            if (hit) {
+              const cached = await hit.json();
+              shopChatId = String(cached?.chat_id || "").trim();
+            }
+          } catch {
+            // ignore cache lookup failure
+          }
+        }
+
+        if (!env.ZALO_BOT_TOKEN || !shopChatId) {
           return new Response(
             JSON.stringify({
               ok: false,
@@ -176,7 +264,7 @@ export default {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              chat_id: String(env.ZALO_SHOP_CHAT_ID).trim(),
+              chat_id: shopChatId,
               text: zaloText
             })
           }
