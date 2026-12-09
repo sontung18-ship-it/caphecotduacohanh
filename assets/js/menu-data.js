@@ -414,7 +414,7 @@ window.MENU_ITEMS = [
       "emoji": "🍨🥥",
       "tag": "Mát lạnh"
     },
-    "image": "assets/images/menu/dua-dam.jpg"
+    "image": "assets/images/menu/dua-dam.jpg?v=20261209e"
   },
   {
     "id": "kem-dua-sau-rieng",
@@ -437,7 +437,7 @@ window.MENU_ITEMS = [
       "emoji": "🍨💛",
       "tag": "Thơm ngậy"
     },
-    "image": "assets/images/menu/dua-dam.jpg"
+    "image": "assets/images/menu/dua-dam.jpg?v=20261209e"
   },
   {
     "id": "kem-dua-xoai",
@@ -485,7 +485,7 @@ window.MENU_ITEMS = [
       "emoji": "🥥✨",
       "tag": "Chuẩn Hải Phòng"
     },
-    "image": "assets/images/menu/dua-dam.jpg"
+    "image": "assets/images/menu/dua-dam.jpg?v=20261209e"
   },
   {
     "id": "dua-dam-sua-chua",
@@ -508,7 +508,7 @@ window.MENU_ITEMS = [
       "emoji": "🥥🥣",
       "tag": "Thanh mát"
     },
-    "image": "assets/images/menu/dua-dam.jpg"
+    "image": "assets/images/menu/dua-dam.jpg?v=20261209e"
   },
   {
     "id": "dua-dam-cafe",
@@ -554,7 +554,7 @@ window.MENU_ITEMS = [
       "emoji": "🥥🧀",
       "tag": "Béo ngậy"
     },
-    "image": "assets/images/menu/dua-dam.jpg"
+    "image": "assets/images/menu/dua-dam.jpg?v=20261209e"
   },
   {
     "id": "bo-gia-dua-non",
@@ -1056,7 +1056,8 @@ window.MENU_ITEMS = [
       "bg": "linear-gradient(135deg, #7f4f24 0%, #b08968 100%)",
       "emoji": "🥥",
       "tag": "Topping"
-    }
+    },
+    "image": "assets/images/menu/dua-kho.jpg?v=20261209e"
   },
   {
     "id": "top-dua-soi-non",
@@ -1074,7 +1075,8 @@ window.MENU_ITEMS = [
       "bg": "linear-gradient(135deg, #0077b6 0%, #90e0ef 100%)",
       "emoji": "🥥✨",
       "tag": "Topping"
-    }
+    },
+    "image": "assets/images/menu/dua-soi-non.jpg?v=20261209e"
   },
   {
     "id": "top-tran-chau-dua",
@@ -1092,7 +1094,8 @@ window.MENU_ITEMS = [
       "bg": "linear-gradient(135deg, #6c757d 0%, #dee2e6 100%)",
       "emoji": "⚪",
       "tag": "Topping"
-    }
+    },
+    "image": "assets/images/menu/tran-chau-dua.jpg?v=20261209e"
   },
   {
     "id": "top-tran-chau-caramen",
@@ -1110,7 +1113,8 @@ window.MENU_ITEMS = [
       "bg": "linear-gradient(135deg, #582f0e 0%, #936639 100%)",
       "emoji": "🟤",
       "tag": "Topping"
-    }
+    },
+    "image": "assets/images/menu/tran-chau-caramen.jpg?v=20261209e"
   },
   {
     "id": "top-thach-suong-sao",
@@ -1128,7 +1132,8 @@ window.MENU_ITEMS = [
       "bg": "linear-gradient(135deg, #212529 0%, #495057 100%)",
       "emoji": "⬛",
       "tag": "Topping"
-    }
+    },
+    "image": "assets/images/menu/thach-suong-sao.jpg?v=20261209e"
   },
   {
     "id": "top-kem-cheese",
@@ -1146,7 +1151,8 @@ window.MENU_ITEMS = [
       "bg": "linear-gradient(135deg, #e09f3e 0%, #fff3b0 100%)",
       "emoji": "🧀",
       "tag": "Topping"
-    }
+    },
+    "image": "assets/images/menu/kem-cheese.jpg?v=20261209e"
   },
   {
     "id": "top-kem-muoi",
@@ -1164,7 +1170,8 @@ window.MENU_ITEMS = [
       "bg": "linear-gradient(135deg, #ddb892 0%, #ede0d4 100%)",
       "emoji": "🧂",
       "tag": "Topping"
-    }
+    },
+    "image": "assets/images/menu/kem-muoi.jpg?v=20261209e"
   }
 ];
 
