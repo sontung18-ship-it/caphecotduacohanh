@@ -544,15 +544,15 @@ button, input, select, textarea {
 /* Best Seller Strip */
 .bestseller-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .best-card {
   background: var(--surface);
   border: 1.5px solid #f0d7b8;
   border-radius: var(--radius-md);
-  padding: 14px;
+  padding: 12px;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
@@ -604,6 +604,8 @@ button, input, select, textarea {
 
 .best-price-row {
   display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   align-items: center;
   justify-content: space-between;
   margin-top: 10px;
