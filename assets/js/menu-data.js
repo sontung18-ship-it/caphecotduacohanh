@@ -741,7 +741,7 @@ window.MENU_ITEMS = [
     "name": "Cold Brew Mơ",
     "category": "cold-brew",
     "allowToppings": true,
-    "badge": "Menu Bổ Sung",
+    "badge": "Best Seller",
     "description": "Vị mơ ngọt thanh, hương thơm dịu nhẹ hòa cùng cà phê ủ lạnh.",
     "sizes": [
       {
@@ -754,7 +754,8 @@ window.MENU_ITEMS = [
       "emoji": "🍑☕",
       "tag": "Thơm dịu"
     },
-    "image": "assets/images/menu/cold-brew-nguyen-ban.jpg"
+    "image": "assets/images/menu/cold-brew-nguyen-ban.jpg",
+    "isBestSeller": true
   },
   {
     "id": "cold-brew-cam",
